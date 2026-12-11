@@ -44,12 +44,14 @@ jobs:
           -e CORE_ROOT=/runtime/artifacts/tests/coreclr/linux.loongarch64.Checked/Tests/Core_Root \
           --platform linux/loong64 loongarch64/debian \
           sh -c '
+          echo "deb http://deb.debian.org/debian sid main" > /etc/apt/sources.list &&
           apt update && apt install -y file llvm libicu-dev libatomic1 &&
           mkdir -p $CORE_ROOT/SuperFileCheck/runtimes/linux-loongarch64/native &&
-          ln -s /usr/bin/llvm-dwarfdump $CORE_ROOT/SuperFileCheck/runtimes/linux-loongarch64/native;
+          ln -s /usr/bin/llvm-dwarfdump $CORE_ROOT/SuperFileCheck/runtimes/linux-loongarch64/native || exit 1;
 
           fail=0;
           find /runtime/artifacts/tests/coreclr/linux.loongarch64.Checked/nativeaot/SmokeTests -path "*/native/*" -type f -exec file {} \; | grep ELF.*executable > test_list.txt
+          [ -s test_list.txt ] || { echo "no smoke tests found"; exit 1; }
 
           while IFS=: read -r test _; do
             echo ">>> Running $test...";
